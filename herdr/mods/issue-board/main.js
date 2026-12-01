@@ -1,4 +1,5 @@
 // One mod, six views: props.view is "board", "actions", "now", "subagents", "usage" or "bar".
+// The bar answers the command "issue-board.shell": it opens the PowerShell tab.
 import { View, div } from "gpui-kit";
 import { props } from "herdr";
 import { board } from "./board.js";

@@ -1,7 +1,7 @@
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { exec, props, theme, agents, spaces, run, shared, setShared, notify, checking, focused } from "herdr";
-import { followState, ours, issuesOf, statusOf, pill, header, icon, spinner, ghError, SPACE } from "./lib.js";
+import { exec, props, theme, agents, spaces, terminals, run, shared, setShared, notify, checking, focused } from "herdr";
+import { followState, ours, inSpace, isShell, issuesOf, statusOf, pill, header, icon, spinner, ghError, SPACE } from "./lib.js";
 import { launch } from "./launch.js";
 
 const COLUMNS = ["In Progress", "Next", "Todo"];
@@ -54,14 +54,14 @@ function tidy() {
     setShared("board.focus", null);
     run("agent.focus", { terminal: pending });
   }
-  const list = ours();
+  const list = terminals().filter(inSpace);
   const space = list.length ? spaces().find((s) => s.id === SPACE) : null;
   if (!space) return;
   if (!space.named) run("space.rename", { id: space.id, name: props()?.title ?? "Board" });
   for (const tab of space.tabs) {
     const term = !tab.named && list.find((x) => x.labels["herdr.tab"] === tab.id);
     if (!term) continue;
-    run("tab.rename", { id: tab.id, name: issuesOf(term).map((n) => `#${n}`).join(" ") || "Chat" });
+    run("tab.rename", { id: tab.id, name: isShell(term) ? "PowerShell" : issuesOf(term).map((n) => `#${n}`).join(" ") || "Chat" });
   }
 }
 

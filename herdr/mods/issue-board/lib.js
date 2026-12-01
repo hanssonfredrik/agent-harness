@@ -31,7 +31,12 @@ export function followState(view, cx) {
 }
 
 export const issuesOf = (t) => (t.labels?.["board.issues"] ?? "").split("-").map(Number).filter(Boolean);
-export const isOurs = (t) => t.labels?.["herdr.space"] === SPACE && t.state === "live";
+export const inSpace = (t) => t.labels?.["herdr.space"] === SPACE && t.state === "live";
+// The bar's PowerShell tab: one plain shell in the board's space. It is not an agent, so it has
+// no status, summary or context reading.
+export const isShell = (t) => inSpace(t) && t.labels?.["board.shell"] === "1";
+export const shell = () => terminals().find(isShell);
+export const isOurs = (t) => inSpace(t) && !isShell(t);
 export const ours = () => terminals().filter(isOurs);
 
 // What a terminal's session is doing: { key, label, color, spin }.

@@ -2,7 +2,7 @@ import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { home, theme, readTextFile, checking, focused } from "herdr";
 import * as fs from "fs/promises";
-import { header, ago } from "./lib.js";
+import { header, ago, shell } from "./lib.js";
 
 // Plan usage as the usage-bar mod in Claude Code last read it (~/.claude/skills/usage-bar).
 // That mod writes its reading to its own store file; this view only reads the file, so it needs
@@ -94,7 +94,8 @@ export const usage = {
 
     // The chat's agent: how full its context is, against where auto-compaction starts (the whole
     // window when compaction is off).
-    const agent = focused()?.agent;
+    const shown = focused()?.agent;
+    const agent = shown && shown !== shell()?.address ? shown : null;
     const ctx = agent ? v.contexts[agent] : null;
     const room = ctx ? (ctx.compactAt || ctx.window) : 0;
     if (ctx && room && typeof ctx.tokens === "number") {

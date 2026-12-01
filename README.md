@@ -82,7 +82,7 @@ Running it again after a `git pull` is safe.
 ## The layout
 
 ```
-┌ Title · agent chips ─────────────── New chat · refresh · Main layout ┐
+┌ Title · agent chips · PowerShell ── New chat · refresh · Main layout ┐
 ├ Left ───────────┬ Chat ───────────────────────┬ Right ──────────────┤
 │ In progress     │                             │ Agent: did, doing,  │
 │ Next            │  the selected agent's       │ proposed next       │
@@ -95,6 +95,7 @@ Running it again after a `git pull` is safe.
 
 - **Board**: the In Progress, Next and Todo cards. Todo cards have **Move to Next**. Next cards have **Plan**, **Run** and **Move to Todo**. Tick several Next cards to start them together in one session.
 - **Plan / Run**: start Claude in its own worktree and tab, in plan mode or auto mode. `herdr/issue-agent/prompt.md` tells it when to move its cards.
+- **PowerShell**: the tab right after the last agent chip in the top bar. It opens a shell in the project folder where the chat is shown; click an agent chip to go back. The shell keeps running until you type `exit`, and the tab then starts a new one. To open it from a key, bind `issue-board.shell` in Herdr's `keys.json`.
 - **Agent**: what the selected agent did, is doing and proposes next, from the last line of its reply, with a progress bar. The bar counts the agent's to-do list when it keeps one, and otherwise shows the agent's own estimate (`Progress: N%` at the end of that line), so treat it as a rough guide.
 - **Actions**: the repo's latest 10 workflow runs, with step progress for running ones.
 - **Sub-agents**: sub-agents running in any Claude session under the project folder.

@@ -8,7 +8,7 @@ The `issue-board` mod is written for [Herdr](https://herdr.dev) and follows patt
 
 These icons in `herdr/mods/issue-board/` are copied from Herdr's shipped mods:
 
-- from `mods/workspace-chrome`: `check.svg`, `clock.svg`, `minus.svg`, `plus.svg`, `spinner.svg`, `x.svg`
+- from `mods/workspace-chrome`: `check.svg`, `clock.svg`, `minus.svg`, `plus.svg`, `spinner.svg`, `terminal.svg`, `x.svg`
 - from `mods/tabs`: `win-close.svg`, `win-max.svg`, `win-min.svg`, `win-restore.svg`
 
 `external.svg` is Lucide's `external-link` icon, and `refresh.svg` is a simplified version of Lucide's `rotate-cw`.
