@@ -1,6 +1,6 @@
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { theme, readTextFile, checking } from "herdr";
+import { theme, readTextFile, checking, exec } from "herdr";
 import * as fs from "fs/promises";
 import { agentDir, icon, spinner, ago } from "./lib.js";
 
@@ -61,18 +61,12 @@ export const tests = {
       if (v.loading) return;
       v.loading = true;
       try {
-        let names = [];
-        try { names = (await fs.readdir(runsDir())).filter((f) => f.endsWith(".log")); } catch { names = []; }
-        const withTimes = [];
-        for (const name of names) {
-          try {
-            const st = await fs.stat(`${runsDir()}/${name}`);
-            withTimes.push({ name, mtime: st.mtimeMs, started: st.birthtimeMs || st.ctimeMs || st.mtimeMs });
-          } catch {}
-        }
-        withTimes.sort((a, b) => b.mtime - a.mtime);
+        // herdr's fs/promises has no stat, so a log's times come from a small Node script.
+        const r = await exec("node", [`${agentDir()}/test-runs.mjs`, String(SHOWN)], { timeout: 10000 });
+        if (r.code !== 0) throw new Error(r.stderr);
+        const withTimes = JSON.parse(r.stdout);
         const runs = [];
-        for (const f of withTimes.slice(0, SHOWN)) {
+        for (const f of withTimes) {
           const log = parseLog(await readTextFile(`${runsDir()}/${f.name}`));
           const done = Boolean(log.summary);
           const state = done ? (log.failures.length || /failed/.test(log.summary) ? "failed" : "passed")
