@@ -1,7 +1,10 @@
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { exec, props, theme, shared, checking } from "herdr";
-import { header, icon, spinner, ago, ghError } from "./lib.js";
+import { icon, spinner, ago, ghError } from "./lib.js";
+import { tests } from "./tests.js";
+
+const TAB_KEY = "issue-board.actions.tab";
 
 async function api(path) {
   const r = await exec("gh", ["api", path]);
@@ -20,6 +23,9 @@ export const actions = {
     v.progress = {};
     v.next = 0;
     v.seen = shared("board.refresh");
+    v.tab = localStorage.getItem(TAB_KEY) === "tests" ? "tests" : "actions";
+    v.tests = {};
+    tests.init(v.tests, cx);
     if (checking()) return;
     const load = async (cx) => {
       if (v.loading) return;
@@ -87,8 +93,24 @@ export const actions = {
           .when(live && Boolean(p?.total), (el) => el.child(h_flex().w_full().h(4).mt(2).gap(0).rounded(2).bg(t.raised).overflow_hidden()
             .child(div().h_full().w(Math.round((p.done / p.total) * 270)).rounded(2).bg(t.working)))));
     };
+    const tab = (id, label, count) => {
+      const on = v.tab === id;
+      return h_flex().id(`tab-${id}`).h(26).px(8).gap(6).items_center().rounded(6).cursor_pointer()
+        .when(on, (el) => el.bg(t.raised)).hover((s) => s.bg(t.hover))
+        .text_size(13).font_semibold().text_color(on ? t.foreground : t.muted)
+        .on_click((_e, cx) => { v.tab = id; localStorage.setItem(TAB_KEY, id); cx.notify(); })
+        .child(label)
+        .when(Boolean(count), (el) => el.child(div().px(5).rounded(5).bg(t.working + "33").text_size(11).text_color(t.working).child(String(count))));
+    };
+    const live = v.runs?.filter((r) => r.status === "in_progress").length ?? 0;
+    const tabs = h_flex().h(40).px(8).gap(2).flex_none().items_center()
+      .child(tab("actions", "Actions", live))
+      .child(tab("tests", "Tests", tests.running(v.tests)))
+      .child(div().flex_1())
+      .when(v.tab === "actions" && Boolean(v.runs), (el) => el.child(div().pr(6).text_size(11).text_color(t.dim).child(`Latest ${v.runs.length}`)));
+    if (v.tab === "tests") return v_flex().size_full().bg(t.chrome).child(tabs).child(tests.render(v.tests));
     return v_flex().size_full().bg(t.chrome)
-      .child(header(t, "Actions", null, v.runs ? div().text_size(11).text_color(t.dim).child(`Latest ${v.runs.length}`) : null))
+      .child(tabs)
       .when(Boolean(v.error), (el) => el.child(div().mx(10).mb(8).p(10).flex_none().rounded(8).bg(t.blocked + "1e").whitespace_normal().text_size(12).text_color(t.blocked)
         .child(v.runs ? `${v.error} Showing the last known runs.` : v.error)))
       .child(v.runs

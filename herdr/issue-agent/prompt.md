@@ -4,3 +4,4 @@ This session was started from the user's Herdr issue board.
 - When you need an answer, use the AskUserQuestion tool instead of asking in text.
 - End every reply with one line, each part under 12 words: Did: ... | Doing: ... | Next: ... | Progress: N%
   Progress is your estimate of how much of this session's task is done, from 0 to 100. Base it on the plan or task list when there is one.
+- Write test output to {{HERDR_APP_HOME}}/issue-agent/runs/<area>-<what>.log (Vitest with --reporter=verbose), so the board's Tests tab shows the run.
