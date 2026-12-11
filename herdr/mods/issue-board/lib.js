@@ -1,6 +1,6 @@
 import { div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { terminals, appHome, theme, readTextFile, watchFolder, checking } from "herdr";
+import { terminals, agents, appHome, theme, readTextFile, watchFolder, checking } from "herdr";
 import * as fs from "fs/promises";
 
 // The Herdr space board agents run in. Its id is a label on every agent's terminal, so changing
@@ -33,8 +33,10 @@ export function followState(view, cx) {
 export const issuesOf = (t) => (t.labels?.["board.issues"] ?? "").split("-").map(Number).filter(Boolean);
 export const inSpace = (t) => t.labels?.["herdr.space"] === SPACE && t.state === "live";
 // The bar's PowerShell tab: one plain shell in the board's space. It is not an agent, so it has
-// no status, summary or context reading.
-export const isShell = (t) => inSpace(t) && t.labels?.["board.shell"] === "1";
+// no status, summary or context reading. A shell someone started an agent in (claude, or a resumed
+// chat) is that agent while it runs, not the PowerShell tab: otherwise the tab shows the agent.
+export const isShell = (t) =>
+  inSpace(t) && t.labels?.["board.shell"] === "1" && !agents().some((a) => a.address === t.address);
 export const shell = () => terminals().find(isShell);
 export const isOurs = (t) => inSpace(t) && !isShell(t);
 export const ours = () => terminals().filter(isOurs);
